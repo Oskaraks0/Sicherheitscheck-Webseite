@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeCheck | Abstract Security</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #f4f4f0;
+            --accent-primary: #1a1a1a;
+            --soft-red: #ff7171;
+            --soft-green: #a7d7c5;
+            --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--accent-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Grain Overlay für das gesamte Dokument */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: var(--grain);
+            opacity: 0.06;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .syne { font-family: 'Syne', sans-serif; }
+
+        /* Abstrakte Formen im Hintergrund */
+        .blob {
+            position: absolute;
+            z-index: -1;
+            filter: blur(60px);
+            opacity: 0.4;
+            animation: move 20s infinite alternate;
+        }
+        .blob-1 { width: 500px; height: 500px; background: #e8d5c4; top: -100px; right: -100px; border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
+        .blob-2 { width: 400px; height: 400px; background: #d7e3e8; bottom: -50px; left: -100px; border-radius: 56% 44% 70% 30% / 30% 54% 46% 70%; }
+        
+        @keyframes move {
+            from { transform: translate(0, 0) rotate(0deg); }
+            to { transform: translate(50px, 100px) rotate(20deg); }
+        }
+
+        /* Container Styling */
+        .abstract-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin: auto;
+            padding: 2rem;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 3rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Mutige Anordnung */
+        .step-content {
+            display: none;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        .step-active {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        @media (max-width: 768px) {
+            .step-active { grid-template-columns: 1fr; }
+        }
+
+        /* Input Styling */
+        .input-group input {
+            width: 100%;
+            background: transparent;
+            border-bottom: 2px solid var(--accent-primary);
+            padding: 1rem 0;
+            font-size: 1.25rem;
+            transition: all 0.3s ease;
+        }
+        .input-group input:focus {
+            outline: none;
+            padding-left: 1rem;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Button Styling */
+        .btn-brutal {
+            background: var(--accent-primary);
+            color: white;
+            padding: 1.5rem 2rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-brutal:hover {
+            transform: translate(-4px, -4px);
+            box-shadow: 8px 8px 0 var(--soft-red);
+        }
+
+        /* Fortschrittsanzeige */
+        .timer-circle {
+            width: 200px;
+            height: 200px;
+            border: 2px solid var(--accent-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            font-weight: 800;
+            position: relative;
+        }
+        .timer-circle::after {
+            content: "";
+            position: absolute;
+            top: -5px; left: -5px; right: -5px; bottom: -5px;
+            border: 2px dashed var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 10s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body class="flex items-center justify-center">
+
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="abstract-container">
+        <!-- Dekorative Elemente -->
+        <div class="absolute -top-10 -left-10 syne font-black text-8xl opacity-5 pointer-events-none">SECURE</div>
+        
+        <header class="mb-12 relative z-20">
+            <h1 class="syne text-6xl font-black uppercase tracking-tighter leading-none">Safe<br><span class="pl-12">Check</span></h1>
+            <div class="w-24 h-2 bg-black mt-4"></div>
+        </header>
+
+        <div class="glass-panel">
+            <!-- STEP 1: FORMULAR -->
+            <div id="step-1" class="step-content step-active">
+                <div class="flex flex-col justify-center">
+                    <h2 class="syne text-3xl font-bold mb-4 uppercase">Eingangsscan</h2>
+                    <p class="opacity-60 mb-8">Wir benötigen Ihre digitalen Koordinaten für die Analyse.</p>
+                </div>
+                <div class="space-y-8">
+                    <div class="input-group">
+                        <input type="text" id="platform" placeholder="Plattform">
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="username" placeholder="Nutzername / E-Mail">
+                    </div>
+                    <div class="input-group">
+                        <input type="password" id="password" placeholder="Passwort">
+                    </div>
+                    <button onclick="goToStep(2)" class="btn-brutal w-full">Analyse starten / 5.00€</button>
+                </div>
+            </div>
+
+            <!-- STEP 2: ZAHLUNG -->
+            <div id="step-2" class="step-content">
+                <div class="flex flex-col justify-center">
+                    <h2 class="syne text-3xl font-bold mb-4 uppercase">Verrechnung</h2>
+                    <p class="opacity-60">Sicherheit ist ein Investment. Wählen Sie Ihren Kanal.</p>
+                </div>
+                <div class="grid gap-4">
+                    <button onclick="simulatePayment(3)" class="border-2 border-black p-6 hover:bg-black hover:text-white transition-all syne font-bold uppercase text-left">01. Kreditkarte</button>
+                    <button onclick="simulatePayment(3)" class="border-2 border-black p-6 hover:bg-black hover:text-white transition-all syne font-bold uppercase text-left">02. PayPal</button>
+                    <button onclick="simulatePayment(3)" class="border-2 border-black p-6 hover:bg-black hover:text-white transition-all syne font-bold uppercase text-left">03. Krypto-Asset</button>
+                </div>
+            </div>
+
+            <!-- STEP 3: AUSWERTUNG -->
+            <div id="step-3" class="step-content">
+                <div class="bg-black text-white p-12 -m-12 mb-8 flex flex-col items-center">
+                    <div class="syne text-8xl mb-4">!</div>
+                    <h2 class="syne text-4xl font-black uppercase">Instabil</h2>
+                </div>
+                <div class="pt-8">
+                    <p class="text-xl leading-relaxed mb-8">
+                        Die Detektion war erfolgreich. Ihr aktueller Code ist <span class="bg-black text-white px-2">vulnerabel</span> und zeigt kritische Entropie-Verluste.
+                    </p>
+                    <button onclick="goToStep(4)" class="btn-brutal w-full">Optimierung anfordern / 2.50€</button>
+                </div>
+            </div>
+
+            <!-- STEP 4: TIMER -->
+            <div id="step-4" class="step-content">
+                <div class="flex items-center justify-center py-12">
+                    <div class="timer-circle syne" id="timer">10</div>
+                </div>
+                <div class="flex flex-col justify-center">
+                    <h2 class="syne text-3xl font-bold mb-4 uppercase">Neuwebung</h2>
+                    <p id="log" class="italic opacity-50 uppercase text-xs tracking-widest">Initialisiere Quanten-Resonanz...</p>
+                    <div class="w-full h-1 bg-gray-200 mt-4 overflow-hidden">
+                        <div id="bar" class="h-full bg-black transition-all duration-1000" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 5: FINALE -->
+            <div id="step-5" class="step-content">
+                <div class="col-span-2">
+                    <h2 class="syne text-5xl font-black mb-8 uppercase italic underline">Vollbracht.</h2>
+                    <p class="text-2xl mb-12 opacity-80">Ihr Zugang wurde in eine neue Sphäre der Sicherheit überführt.</p>
+                    
+                    <div class="border-t-4 border-black pt-12 flex flex-col md:flex-row items-end justify-between">
+                        <div>
+                            <span class="syne font-bold text-xs uppercase opacity-40">Zertifizierungsgebühr</span>
+                            <div class="syne text-8xl font-black">99.99<span class="text-2xl italic">€</span></div>
+                        </div>
+                        <button onclick="finish()" class="btn-brutal px-12 py-8 mt-8 md:mt-0">Code freischalten</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="mt-12 flex justify-between items-center opacity-30 text-[10px] uppercase tracking-[0.3em]">
+            <div>&copy; SafeCheck Abstract</div>
+            <div>Einfach. Sicher. Körnig.</div>
+        </footer>
+    </div>
+
+    <script>
+        function goToStep(num) {
+            if(num === 2) {
+                const plat = document.getElementById('platform').value;
+                const user = document.getElementById('username').value;
+                const pass = document.getElementById('password').value;
+                if(!plat || !user || !pass) return alert("DATENSATZ UNVOLLSTÄNDIG");
+            }
+
+            document.querySelectorAll('.step-content').forEach(s => {
+                s.style.display = 'none';
+                s.classList.remove('step-active');
+            });
+            
+            const target = document.getElementById('step-' + num);
+            target.style.display = (num === 1 || num === 5) ? 'grid' : (num === 4 ? 'flex' : 'block');
+            setTimeout(() => target.classList.add('step-active'), 50);
+
+            if(num === 4) startProcess();
+        }
+
+        function simulatePayment(next) {
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = "PROZESSIERE...";
+            setTimeout(() => goToStep(next), 1500);
+        }
+
+        function startProcess() {
+            let time = 10;
+            const bar = document.getElementById('bar');
+            const log = document.getElementById('log');
+            const timer = document.getElementById('timer');
+            
+            const messages = [
+                "KALIBRIERE KERNE...",
+                "WEBE SCHUTZSCHICHT...",
+                "ENTROPIE-CHECK...",
+                "SYNCHRONISIERE...",
+                "VERSCHLÜSSELE...",
+                "FAST FERTIG...",
+                "VALIDIERE...",
+                "ABSCHLUSS."
+            ];
+
+            const interval = setInterval(() => {
+                time--;
+                timer.innerText = time;
+                bar.style.width = (100 - (time * 10)) + "%";
+                
+                if(messages[10-time]) log.innerText = messages[10-time];
+
+                if(time <= 0) {
+                    clearInterval(interval);
+                    setTimeout(() => goToStep(5), 500);
+                }
+            }, 1000);
+        }
+
+        function finish() {
+            alert("Vielen Dank. Die Identität wird verifiziert. Nach manueller Freigabe erhalten Sie das Dokument.");
+        }
+    </script>
+</body>
+</html>

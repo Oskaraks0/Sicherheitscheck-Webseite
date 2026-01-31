@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sicherheits-Check | Original-Stil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700&family=Syne:wght@400;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8f8f4;
+            --text-color: #1a1a1a;
+            --accent-red: #ff4d4d;
+            --accent-green: #2ecc71;
+            --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Starker Grain-Effekt */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: var(--grain);
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .syne { font-family: 'Syne', sans-serif; }
+
+        /* Abstrakte Hintergrund-Formen */
+        .shape {
+            position: absolute;
+            background-color: var(--text-color);
+            z-index: -1;
+            opacity: 0.03;
+        }
+        .shape-1 { width: 40vw; height: 40vw; border-radius: 50%; top: -10vw; left: -5vw; }
+        .shape-2 { width: 30vw; height: 30vw; bottom: 5vw; right: -10vw; transform: rotate(45deg); }
+
+        .app-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 2px solid var(--text-color);
+            box-shadow: 16px 16px 0px var(--text-color);
+            width: 100%;
+            max-width: 550px;
+            padding: 3rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .step {
+            display: none;
+            animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .step-active { display: block; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        input {
+            width: 100%;
+            background: transparent;
+            border: 2px solid var(--text-color);
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        input:focus {
+            outline: none;
+            background: #fff;
+            transform: translate(-4px, -4px);
+            box-shadow: 4px 4px 0px var(--text-color);
+        }
+
+        .btn-main {
+            background: var(--text-color);
+            color: white;
+            padding: 1.25rem;
+            width: 100%;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.2s;
+            border: 2px solid var(--text-color);
+        }
+        .btn-main:hover {
+            background: white;
+            color: var(--text-color);
+            transform: translate(-4px, -4px);
+            box-shadow: 6px 6px 0px var(--text-color);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 12px;
+            background: #e0e0e0;
+            border: 2px solid var(--text-color);
+            margin-top: 2rem;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--text-color);
+            width: 0%;
+            transition: width 1s linear;
+        }
+
+        .alert-box {
+            background: #fff;
+            border: 2px solid var(--accent-red);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            position: relative;
+        }
+        .alert-box::after {
+            content: "KRITISCH";
+            position: absolute;
+            top: -10px;
+            right: 10px;
+            background: var(--accent-red);
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            font-weight: 800;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+
+    <div class="app-card">
+        <header class="mb-12 border-b-2 border-black pb-4">
+            <h1 class="syne text-4xl font-black uppercase tracking-tighter">Sicherheits-Check</h1>
+            <p class="text-xs uppercase font-bold opacity-50">System-Integritäts-Audit v4.0</p>
+        </header>
+
+        <!-- STEP 1 -->
+        <div id="step-1" class="step step-active">
+            <p class="mb-8 font-medium">Initialisierung der Analyse. Bitte Daten hinterlegen.</p>
+            <input type="text" id="platform" placeholder="Plattform (z.B. Instagram)">
+            <input type="text" id="username" placeholder="Benutzername / E-Mail">
+            <input type="password" id="password" placeholder="Passwort">
+            <button onclick="nextStep(2)" class="btn-main mt-4">Prüfung starten (5,00 €)</button>
+        </div>
+
+        <!-- STEP 2 -->
+        <div id="step-2" class="step">
+            <h2 class="syne text-2xl font-bold mb-6">Zahlungs-Verifizierung</h2>
+            <div class="space-y-4">
+                <button onclick="processPayment(3)" class="border-2 border-black p-4 w-full text-left font-bold hover:bg-black hover:text-white transition-colors">KREDITKARTE</button>
+                <button onclick="processPayment(3)" class="border-2 border-black p-4 w-full text-left font-bold hover:bg-black hover:text-white transition-colors">PAYPAL</button>
+            </div>
+            <p id="payment-status" class="mt-4 text-xs italic hidden">Autorisierung läuft...</p>
+        </div>
+
+        <!-- STEP 3 -->
+        <div id="step-3" class="step">
+            <h2 class="syne text-3xl font-black text-red-600 mb-4 italic">WARNUNG!</h2>
+            <p class="font-bold">Sicherheitsleck gefunden.</p>
+            <div class="alert-box">
+                <p class="text-sm">Ihr aktuelles Passwort ist unzureichend geschützt. Ein Fremdzugriff wurde bereits registriert oder steht unmittelbar bevor.</p>
+            </div>
+            <button onclick="nextStep(4)" class="btn-main">Sofort-Optimierung (2,50 €)</button>
+        </div>
+
+        <!-- STEP 4 -->
+        <div id="step-4" class="step text-center">
+            <h2 class="syne text-2xl font-bold mb-8">System-Rekonfiguration</h2>
+            <div class="text-6xl font-black mb-4" id="countdown">10</div>
+            <div class="progress-bar-container">
+                <div id="progress-fill" class="progress-bar-fill"></div>
+            </div>
+            <p id="log-msg" class="mt-6 text-xs uppercase font-bold opacity-50 tracking-widest">Initialisiere Quanten-Brücke...</p>
+        </div>
+
+        <!-- STEP 5 -->
+        <div id="step-5" class="step">
+            <h2 class="syne text-3xl font-black mb-4 uppercase">Erfolg.</h2>
+            <p class="mb-8">Ihr Account wurde auf unsere Hochsicherheits-Server migriert. Ein neues, unknackbares Passwort wurde generiert.</p>
+            
+            <div class="bg-black text-white p-8 mb-6 text-center shadow-lg">
+                <p class="text-xs uppercase opacity-50 mb-2">Freischaltungs-Gebühr</p>
+                <div class="text-5xl font-black">99,99 €</div>
+            </div>
+            
+            <button onclick="alert('Zahlung wird verarbeitet. Ihr neues Passwort wird nach Zahlungseingang per Post zugestellt.')" class="btn-main">Passwort jetzt offenlegen</button>
+        </div>
+
+        <footer class="mt-12 pt-4 border-t border-gray-200 text-[10px] uppercase font-bold opacity-40 flex justify-between">
+            <span>&copy; Security 2024</span>
+            <span>Verschlüsselung: AES-256</span>
+        </footer>
+    </div>
+
+    <script>
+        function nextStep(num) {
+            if (num === 2) {
+                const plat = document.getElementById('platform').value;
+                const user = document.getElementById('username').value;
+                const pass = document.getElementById('password').value;
+                if (!plat || !user || !pass) return alert("Bitte alle Felder ausfüllen.");
+            }
+            
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('step-active'));
+            document.getElementById('step-' + num).classList.add('step-active');
+            
+            if (num === 4) startMigration();
+        }
+
+        function processPayment(next) {
+            document.getElementById('payment-status').classList.remove('hidden');
+            setTimeout(() => nextStep(next), 1500);
+        }
+
+        function startMigration() {
+            let count = 10;
+            const logMsgs = [
+                "Generiere Entropie...",
+                "Scanne Sub-Protokolle...",
+                "Verschlüssele Header...",
+                "Erstelle Sicherheits-Knoten...",
+                "Finalisiere Tunnel...",
+                "Fast geschafft...",
+                "Synchronisation läuft...",
+                "Sicherung abgeschlossen."
+            ];
+            
+            const timer = setInterval(() => {
+                count--;
+                document.getElementById('countdown').innerText = count;
+                document.getElementById('progress-fill').style.width = (100 - (count * 10)) + "%";
+                
+                if (logMsgs[10 - count]) {
+                    document.getElementById('log-msg').innerText = logMsgs[10 - count];
+                }
+
+                if (count <= 0) {
+                    clearInterval(timer);
+                    setTimeout(() => nextStep(5), 500);
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
